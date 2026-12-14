@@ -32,7 +32,7 @@ python3 -m http.server 8000 --directory src
 # then open http://localhost:8000
 ```
 
-**GitHub Pages:** Settings → Pages → Deploy from a branch → `main` / `(root)`. The root `index.html` redirects to `src/index.html`. Live URL: `[GITHUB PAGES URL — add once enabled]`
+**GitHub Pages:** Settings → Pages → Deploy from a branch → `main` / `(root)`. The root `index.html` redirects to `src/index.html`. Live URL: `[here](https://gathik-jindal.github.io/conveyor-network-editor/src/index.html)`
 
 ## Folder map
 
