@@ -1,11 +1,36 @@
-// ---- constants ----
+/*
+ * Conveyor Network Editor — app.js
+ * ---------------------------------
+ * All client-side logic for the dashboard. No build step, no backend.
+ *
+ * Data model (what gets saved to localStorage and exported as JSON):
+ *   state = {
+ *     nodes: [{ id, name, x, y,
+ *               inputs:  [{ id, item, qty }],    // recipe: items consumed
+ *               outputs: [{ id, item, qty }] }], // recipe: items produced
+ *     belts: [{ id, sourceId, targetId, speed, item }]  // speed in units/min; item may be null
+ *   }
+ *
+ * File layout (top to bottom):
+ *   1. constants + example networks   4. DOM helper
+ *   2. canvas persistence (autosave)  5. D3 rendering + canvas interactions
+ *   3. configuration library + modal  6. inspector panel, 7. boot()
+ *
+ * Depends on the global `d3` (v7) loaded from a CDN in index.html.
+ */
+
+// ---- 1. constants ----
+// Node geometry (px). A station's height is computed from these plus its
+// number of input/output rows — see buildNodeContent().
 var STORAGE_KEY = 'conveyor-dashboard-v1';
 var HEADER_H = 32, PAD = 10, LABEL_H = 14, ROW_H = 18, GAP_SECTIONS = 10, PAD_BOTTOM = 10, NODE_W = 190;
 
+// Short random id, e.g. 'n_k3j9x2a'. Not cryptographically unique; fine for a single-user editor.
 function uid(prefix) {
   return prefix + '_' + Math.random().toString(36).slice(2, 9);
 }
 
+// The small 'Starter chain' example: two raw sources feeding one assembly station.
 function defaultState() {
   var n1 = { id: uid('n'), name: 'Quarry', x: 200, y: 200, inputs: [], outputs: [{ id: uid('io'), item: 'Stone', qty: 1 }] };
   var n2 = { id: uid('n'), name: 'Sawmill', x: 200, y: 420, inputs: [], outputs: [{ id: uid('io'), item: 'Stick', qty: 1 }] };
@@ -86,6 +111,9 @@ function complexExampleState() {
   };
 }
 
+// ---- 2. canvas persistence ----
+// The canvas autosaves to a single localStorage key. If nothing valid is stored,
+// the starter example is used.
 function loadState() {
   try {
     var raw = localStorage.getItem(STORAGE_KEY);
@@ -109,6 +137,7 @@ function saveState() {
     flashSaved();
   } catch (e) { console.error('Save failed', e); }
 }
+// Debounced save used while typing in the inspector (avoids a write per keystroke).
 function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveState, 400);
@@ -125,7 +154,7 @@ function flashSaved() {
   }, 1200);
 }
 
-// ---- configuration library ----
+// ---- 3. configuration library ----
 // Separate from the single autosaved canvas above: this is a shelf of named,
 // full network snapshots (each its own nodes+belts) that can be opened, duplicated,
 // exported/imported, or deleted independently of what's currently on the canvas.
@@ -250,6 +279,9 @@ function exportConfig(id) {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+// Accepts either the export format { name, nodes, belts } or a raw config
+// record { name, state: { nodes, belts } }. Only the presence of the two arrays
+// is checked; individual node/belt fields are not validated.
 function importConfigFromFile(file) {
   var reader = new FileReader();
   reader.onload = function () {
@@ -331,7 +363,8 @@ function renderConfigsList() {
   });
 }
 
-// ---- dom helper ----
+// ---- 4. dom helper ----
+// el('div', { class: 'x', text: 'hi', onclick: fn }, [children]) -> HTMLElement
 function el(tag, props, children) {
   props = props || {}; children = children || [];
   var e = document.createElement(tag);
@@ -346,9 +379,13 @@ function el(tag, props, children) {
   return e;
 }
 
-// ---- d3 selections (set up once DOM is ready) ----
+// ---- 5. D3 rendering + canvas interactions ----
+// Selections are assigned in boot(), once the DOM exists.
 var svg, svgEl, viewport, edgesLayer, nodesLayer, drag, zoom;
 
+// Where a ray from the node's centre in direction (dx, dy) leaves its rectangle.
+// Used so belts start/end at the station's edge instead of its centre.
+// Relies on _w/_h, which buildNodeContent() caches on the node object.
 function boundaryPoint(node, dx, dy) {
   var hw = node._w / 2, hh = node._h / 2;
   if (!dx && !dy) return { x: node.x, y: node.y };
@@ -356,6 +393,8 @@ function boundaryPoint(node, dx, dy) {
   return { x: node.x + dx * scale, y: node.y + dy * scale };
 }
 
+// Redraws one station card from scratch. Height grows with the number of
+// recipe rows; an empty list still reserves one row (for the 'raw input' / 'sink' hint).
 function buildNodeContent(sel, d) {
   var rowsIn = d.inputs.length || 1;
   var rowsOut = d.outputs.length || 1;
@@ -403,6 +442,8 @@ function buildNodeContent(sel, d) {
   }
 }
 
+// Places a belt's line, speed label and (optional) carried-item chip.
+// Labels are offset 13px along the line's normal so they don't sit on the arrow.
 function positionBelt(sel, d) {
   var s = d._src, t = d._tgt;
   if (!s || !t) return;
@@ -436,6 +477,8 @@ function updateEdgesTouching(nodeId) {
     .each(function (d) { positionBelt(d3.select(this), d); });
 }
 
+// In connect mode: 1st click picks the source, 2nd click (different station)
+// creates the belt, clicking the source again cancels. Otherwise: select it.
 function handleNodeClick(d) {
   if (connectMode) {
     if (!connectSource) {
@@ -456,6 +499,10 @@ function handleNodeClick(d) {
   render(); renderInspector();
 }
 
+// D3 data-join keyed by id: keeps SVG in sync with `state`.
+// Belts are drawn from shallow copies carrying _src/_tgt node references, so
+// the saved belt objects never hold circular references. Belts whose endpoints
+// no longer exist are skipped.
 function render() {
   var nodeSel = nodesLayer.selectAll('g.node').data(state.nodes, function (d) { return d.id; });
   nodeSel.exit().remove();
@@ -543,6 +590,8 @@ function exitConnectMode() {
   render();
 }
 
+// One-shot force-directed layout: runs the simulation synchronously (320 ticks)
+// and writes the resulting x/y straight into the node objects, then saves.
 function runAutoLayout() {
   if (state.nodes.length === 0) return;
   var rect = svgEl.getBoundingClientRect();
@@ -559,7 +608,7 @@ function runAutoLayout() {
   saveState();
 }
 
-// ---- inspector ----
+// ---- 6. inspector (right-hand edit panel) ----
 function renderInspector() {
   var root = document.getElementById('inspector-content');
   root.innerHTML = '';
@@ -639,6 +688,8 @@ function buildNodeInspector(n) {
   return wrap;
 }
 
+// The 'Carries' dropdown only offers items listed in the SOURCE station's outputs.
+// Nothing checks that the target station actually consumes that item.
 function buildBeltInspector(b) {
   var src = state.nodes.filter(function (x) { return x.id === b.sourceId; })[0];
   var tgt = state.nodes.filter(function (x) { return x.id === b.targetId; })[0];
@@ -672,7 +723,8 @@ function buildBeltInspector(b) {
   return wrap;
 }
 
-// ---- boot ----
+// ---- 7. boot ----
+// Wires up D3 behaviours, toolbar buttons, the configurations modal and keyboard shortcuts.
 function boot() {
   svg = d3.select('#canvas');
   svgEl = document.getElementById('canvas');
@@ -680,6 +732,7 @@ function boot() {
   edgesLayer = viewport.select('#edges-layer');
   nodesLayer = viewport.select('#nodes-layer');
 
+  // `dragMoved` lets the node click handler ignore the click that ends a real drag.
   var dragStartX = 0, dragStartY = 0;
   drag = d3.drag()
     .clickDistance(4)
@@ -740,6 +793,8 @@ function boot() {
     render(); renderInspector(); saveState();
   });
 
+  // Esc: close modal > leave connect mode > clear selection.
+  // Delete/Backspace: remove the selection (stations ask to confirm; belts do not).
   document.addEventListener('keydown', function (e) {
     var tag = (e.target.tagName || '').toLowerCase();
     var typing = tag === 'input' || tag === 'select' || tag === 'textarea';

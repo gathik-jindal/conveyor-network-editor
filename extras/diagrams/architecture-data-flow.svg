@@ -1,0 +1,61 @@
+<svg id="arch" width="1600" height="900" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1F2D3D"></path></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8A94A0"></path></marker>
+</defs>
+<rect width="1600" height="900" fill="#fff"></rect>
+<text x="60" y="62" font-size="34" font-weight="bold" fill="#1F2D3D">System architecture and data flow</text>
+<g font-size="18" fill="#1F2D3D"><rect x="1010" y="36" width="34" height="18" rx="3" fill="#E6F4F1" stroke="#0F766E" stroke-width="2"></rect><text x="1054" y="52">Built</text>
+<rect x="1140" y="36" width="34" height="18" rx="3" fill="#fff" stroke="#8A94A0" stroke-width="2" stroke-dasharray="6 4"></rect><text x="1184" y="52">Planned / in progress</text></g>
+
+<!-- Built: dashboard -->
+<rect x="60" y="110" width="900" height="420" rx="14" fill="#F3FAF8" stroke="#0F766E" stroke-width="2.5"></rect>
+<text x="84" y="148" font-size="24" font-weight="bold" fill="#0F766E">Conveyor Network Editor (browser, built)</text>
+<g font-size="19" fill="#1F2D3D">
+<rect x="90" y="180" width="250" height="140" rx="10" fill="#fff" stroke="#0F766E" stroke-width="2"></rect>
+<text x="110" y="214" font-weight="bold">User interface</text><text x="110" y="244">Toolbar, SVG canvas,</text><text x="110" y="270">inspector panel,</text><text x="110" y="296">configurations modal</text>
+<rect x="385" y="180" width="250" height="140" rx="10" fill="#fff" stroke="#0F766E" stroke-width="2"></rect>
+<text x="405" y="214" font-weight="bold">app.js + D3 v7</text><text x="405" y="244">Data-join rendering,</text><text x="405" y="270">drag / zoom / connect,</text><text x="405" y="296">force auto-arrange</text>
+<rect x="680" y="180" width="250" height="140" rx="10" fill="#fff" stroke="#0F766E" stroke-width="2"></rect>
+<text x="700" y="214" font-weight="bold">In-memory state</text><text x="700" y="244">nodes[] (stations +</text><text x="700" y="270">recipes), belts[]</text><text x="700" y="296">(source, target, speed)</text>
+<rect x="385" y="380" width="250" height="120" rx="10" fill="#fff" stroke="#0F766E" stroke-width="2"></rect>
+<text x="405" y="414" font-weight="bold">localStorage</text><text x="405" y="444">Autosaved canvas +</text><text x="405" y="470">named configurations</text>
+<rect x="680" y="380" width="250" height="120" rx="10" fill="#fff" stroke="#0F766E" stroke-width="2"></rect>
+<text x="700" y="414" font-weight="bold">JSON file</text><text x="700" y="444">Export / import</text><text x="700" y="470">{ name, nodes, belts }</text>
+</g>
+<g stroke="#1F2D3D" stroke-width="2.5" fill="none" marker-end="url(#a)">
+<path d="M340 250 H380"></path><path d="M635 250 H675"></path><path d="M805 320 V375"></path><path d="M760 320 L600 375"></path>
+</g>
+
+<!-- Planned: hardware twin -->
+<rect x="1010" y="110" width="530" height="420" rx="14" fill="#fff" stroke="#8A94A0" stroke-width="2.5" stroke-dasharray="10 6"></rect>
+<text x="1034" y="148" font-size="24" font-weight="bold" fill="#55606C">Hardware twin (in progress)</text>
+<g font-size="19" fill="#1F2D3D">
+<rect x="1040" y="180" width="470" height="70" rx="10" fill="#F6F7F8" stroke="#8A94A0" stroke-width="2" stroke-dasharray="6 4"></rect>
+<text x="1060" y="222">ESP32 dev board (Wi-Fi / Bluetooth)</text>
+<rect x="1040" y="270" width="225" height="110" rx="10" fill="#F6F7F8" stroke="#8A94A0" stroke-width="2" stroke-dasharray="6 4"></rect>
+<text x="1058" y="304" font-weight="bold">Sensing</text><text x="1058" y="332">RC522 RFID + tags</text><text x="1058" y="358">IR, LM393 slot sensor</text>
+<rect x="1285" y="270" width="225" height="110" rx="10" fill="#F6F7F8" stroke="#8A94A0" stroke-width="2" stroke-dasharray="6 4"></rect>
+<text x="1303" y="304" font-weight="bold">Actuation</text><text x="1303" y="332">12 V geared motor,</text><text x="1303" y="358">L298 driver, belt</text>
+<text x="1040" y="430" font-size="17" fill="#55606C">Components procured. Wiring, firmware and</text>
+<text x="1040" y="456" font-size="17" fill="#55606C">data link are not yet decided.</text>
+</g>
+<g stroke="#8A94A0" stroke-width="2.5" fill="none" stroke-dasharray="8 6" marker-end="url(#ag)">
+<path d="M1150 270 V255"></path><path d="M1395 255 V265"></path>
+</g>
+
+<!-- Planned: integration + ML -->
+<rect x="60" y="600" width="1480" height="250" rx="14" fill="#fff" stroke="#8A94A0" stroke-width="2.5" stroke-dasharray="10 6"></rect>
+<text x="84" y="640" font-size="24" font-weight="bold" fill="#55606C">Future work (planned, not built)</text>
+<g font-size="19" fill="#1F2D3D">
+<rect x="90" y="670" width="440" height="150" rx="10" fill="#F6F7F8" stroke="#8A94A0" stroke-width="2" stroke-dasharray="6 4"></rect>
+<text x="110" y="706" font-weight="bold">Live sensor integration</text><text x="110" y="736">Item / worker IDs and belt</text><text x="110" y="762">events streamed into the</text><text x="110" y="788">dashboard state (protocol TBD)</text>
+<rect x="580" y="670" width="440" height="150" rx="10" fill="#F6F7F8" stroke="#8A94A0" stroke-width="2" stroke-dasharray="6 4"></rect>
+<text x="600" y="706" font-weight="bold">ML layer (from PDF)</text><text x="600" y="736">Skill-based dynamic routing,</text><text x="600" y="762">fatigue detection, competency</text><text x="600" y="788">and anomaly models</text>
+<rect x="1070" y="670" width="440" height="150" rx="10" fill="#F6F7F8" stroke="#8A94A0" stroke-width="2" stroke-dasharray="6 4"></rect>
+<text x="1090" y="706" font-weight="bold">Control feedback</text><text x="1090" y="736">Belt speed / routing decisions</text><text x="1090" y="762">pushed back to the line</text><text x="1090" y="788">(e.g. via PLC or ESP32)</text>
+</g>
+<g stroke="#8A94A0" stroke-width="2.5" fill="none" stroke-dasharray="8 6" marker-end="url(#ag)">
+<path d="M1275 530 V570 H500 V665"></path><path d="M530 745 H575"></path><path d="M1020 745 H1065"></path><path d="M1460 665 V535"></path><path d="M805 665 V535"></path>
+</g>
+</svg>

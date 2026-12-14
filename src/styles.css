@@ -1,3 +1,4 @@
+/* Conveyor Network Editor styles. Design tokens (colours, fonts) are the CSS variables in :root. */
   :root{
     --bg:#10141b; --bg-elevated:#171d26; --panel:#1a212c;
     --grid-line:rgba(255,255,255,0.05); --border:#2a3341; --border-soft:#232b37;

@@ -1,0 +1,19 @@
+{
+  "name": "Starter chain",
+  "nodes": [
+    { "id": "n_quarry", "name": "Quarry", "x": 200, "y": 200,
+      "inputs": [],
+      "outputs": [ { "id": "io_q1", "item": "Stone", "qty": 1 } ] },
+    { "id": "n_sawmill", "name": "Sawmill", "x": 200, "y": 420,
+      "inputs": [],
+      "outputs": [ { "id": "io_s1", "item": "Stick", "qty": 1 } ] },
+    { "id": "n_toolbench", "name": "Tool bench", "x": 560, "y": 310,
+      "inputs": [ { "id": "io_t1", "item": "Stone", "qty": 2 },
+                  { "id": "io_t2", "item": "Stick", "qty": 1 } ],
+      "outputs": [ { "id": "io_t3", "item": "Pickaxe", "qty": 1 } ] }
+  ],
+  "belts": [
+    { "id": "b_1", "sourceId": "n_quarry",  "targetId": "n_toolbench", "speed": 12, "item": "Stone" },
+    { "id": "b_2", "sourceId": "n_sawmill", "targetId": "n_toolbench", "speed": 8,  "item": "Stick" }
+  ]
+}

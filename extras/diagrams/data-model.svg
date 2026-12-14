@@ -1,0 +1,34 @@
+<svg id="model" width="1600" height="760" viewBox="0 0 1600 760" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#0F766E"></path></marker></defs>
+<rect width="1600" height="760" fill="#fff"></rect>
+<text x="60" y="62" font-size="34" font-weight="bold" fill="#1F2D3D">Data model: stations, recipes and belts</text>
+<g font-size="20" fill="#1F2D3D" font-family="Courier New, monospace">
+<rect x="60" y="110" width="440" height="300" rx="12" fill="#F3FAF8" stroke="#0F766E" stroke-width="2.5"></rect>
+<text x="84" y="150" font-size="24" font-weight="bold" font-family="Arial" fill="#0F766E">Node (station)</text>
+<text x="84" y="192">id        : string</text><text x="84" y="224">name      : string</text><text x="84" y="256">x, y      : number</text>
+<text x="84" y="288">inputs[]  : RecipeRow</text><text x="84" y="320">outputs[] : RecipeRow</text>
+<text x="84" y="372" font-family="Arial" font-size="17" fill="#55606C">Empty inputs = raw source; empty outputs = sink</text>
+
+<rect x="580" y="110" width="440" height="230" rx="12" fill="#fff" stroke="#0F766E" stroke-width="2.5"></rect>
+<text x="604" y="150" font-size="24" font-weight="bold" font-family="Arial" fill="#0F766E">RecipeRow</text>
+<text x="604" y="192">id   : string</text><text x="604" y="224">item : string</text><text x="604" y="256">qty  : number (≥ 0)</text>
+<text x="604" y="306" font-family="Arial" font-size="17" fill="#55606C">Any number of rows per side</text>
+
+<rect x="1100" y="110" width="440" height="300" rx="12" fill="#F3FAF8" stroke="#0F766E" stroke-width="2.5"></rect>
+<text x="1124" y="150" font-size="24" font-weight="bold" font-family="Arial" fill="#0F766E">Belt (edge)</text>
+<text x="1124" y="192">id       : string</text><text x="1124" y="224">sourceId : Node.id</text><text x="1124" y="256">targetId : Node.id</text>
+<text x="1124" y="288">speed    : units/min</text><text x="1124" y="320">item     : string|null</text>
+<text x="1124" y="372" font-family="Arial" font-size="17" fill="#55606C">Directed; item picked from source outputs</text>
+</g>
+<g stroke="#0F766E" stroke-width="2.5" fill="none" marker-end="url(#b)">
+<path d="M500 260 H575"></path><path d="M1095 230 H1060 Q1040 230 1040 250 V440 Q1040 460 1020 460 H300 Q280 460 280 440 V415"></path>
+</g>
+<text x="508" y="240" font-size="15" fill="#55606C" font-family="Arial">has many</text>
+<text x="560" y="490" font-size="17" fill="#55606C" font-family="Arial">sourceId / targetId reference a Node</text>
+<rect x="60" y="540" width="1480" height="170" rx="12" fill="#F6F7F8" stroke="#D0D5DB" stroke-width="1.5"></rect>
+<text x="84" y="580" font-size="22" font-weight="bold" fill="#1F2D3D" font-family="Arial">Example (Starter chain)</text>
+<g font-size="20" fill="#1F2D3D" font-family="Arial">
+<text x="84" y="620">Quarry: (raw) → 1× Stone</text><text x="480" y="620">Sawmill: (raw) → 1× Stick</text><text x="880" y="620">Tool bench: 2× Stone + 1× Stick → 1× Pickaxe</text>
+<text x="84" y="660">Belt: Quarry → Tool bench (Stone, 12/min)</text><text x="880" y="660">Belt: Sawmill → Tool bench (Stick, 8/min)</text>
+</g>
+</svg>

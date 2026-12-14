@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- Conveyor Network Editor: page markup only. Styling in styles.css, logic in app.js. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conveyor Network Editor</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="toolbar">
+    <div class="app-title">Conveyor Network Editor</div>
+    <div class="toolbar-actions">
+      <span id="save-indicator" class="save-indicator">Autosaves to this browser</span>
+      <span id="active-config-label" class="active-config-label"></span>
+      <button id="btn-add-node" class="tool-btn" type="button">+ Station</button>
+      <button id="btn-connect" class="tool-btn" type="button">Connect belt</button>
+      <button id="btn-auto-layout" class="tool-btn" type="button">Auto-arrange</button>
+      <button id="btn-configs" class="tool-btn" type="button">Configurations</button>
+      <button id="btn-clear" class="tool-btn danger-outline" type="button">Clear all</button>
+    </div>
+  </header>
+
+  <main class="body">
+    <div id="canvas-wrap">
+      <div id="connect-banner">Click a source station, then a target station. Esc to cancel.</div>
+      <svg id="canvas">
+        <defs>
+          <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+            <circle class="grid-dot" cx="1.4" cy="1.4" r="1.2"></circle>
+          </pattern>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="arrow-fill" d="M0,0 L10,5 L0,10 z"></path>
+          </marker>
+        </defs>
+        <g id="viewport">
+          <rect class="grid-bg" x="-4000" y="-4000" width="8000" height="8000"></rect>
+          <g id="edges-layer"></g>
+          <g id="nodes-layer"></g>
+        </g>
+      </svg>
+    </div>
+    <aside id="inspector">
+      <div id="inspector-content"></div>
+    </aside>
+  </main>
+</div>
+
+<div id="configs-overlay" class="configs-overlay">
+  <div id="configs-modal" class="configs-modal" role="dialog" aria-labelledby="configs-title">
+    <div class="configs-modal-header">
+      <div id="configs-title" class="insp-section-label" style="margin:0;">Saved configurations</div>
+      <button id="configs-close" class="row-remove" type="button" title="Close">&times;</button>
+    </div>
+
+    <p class="insp-help">Save the network you're editing as a named configuration, then open, duplicate, export or import configurations at will. Each one stores its own stations and belts &mdash; opening a different configuration replaces what's on the canvas.</p>
+
+    <div id="configs-current-row" class="configs-current-row"></div>
+
+    <div class="configs-save-row">
+      <input id="configs-save-name" type="text" class="field-input" placeholder="New configuration name">
+      <button id="configs-save-new" class="tool-btn" type="button">Save as new</button>
+    </div>
+
+    <div class="configs-divider-row">
+      <div class="insp-divider" style="flex:1;"></div>
+      <span class="configs-or">or</span>
+      <div class="insp-divider" style="flex:1;"></div>
+    </div>
+
+    <div class="configs-import-row">
+      <button id="configs-import-btn" class="tool-btn" type="button">Import from file&hellip;</button>
+      <input id="configs-import-file" type="file" accept="application/json,.json" style="display:none;">
+      <span class="configs-import-hint mono">.json exported from here</span>
+    </div>
+
+    <div class="insp-divider"></div>
+
+    <div id="configs-list" class="configs-list"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
