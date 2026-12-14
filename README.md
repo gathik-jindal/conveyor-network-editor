@@ -75,7 +75,3 @@ See `extras/sample-network.json` for a complete example.
 | ML features | Planned |
 
 A hardware twin of this system is currently under development and in progress.
-
-## License
-
-`[LICENSE — not yet chosen]`
